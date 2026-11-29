@@ -1,0 +1,18 @@
+{
+  "protocol": "nsdeploy-link/v1",
+  "exports": [
+    {
+      "network": "invoiceguard_desk",
+      "front_man": "invoice_auditor",
+      "aliases": [
+        "invoiceguard_desk",
+        "invoice_auditor"
+      ],
+      "url": "invoiceguard_desk"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}
