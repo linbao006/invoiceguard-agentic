@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>InvoiceGuard Agentic Desk — B2B 3-Way Match Audit</title>
+  <link rel="stylesheet" href="styles.css">
+  <script type="module" src="js/invoice-desk.js"></script>
+  <script type="module" src="site.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand">
+        <span class="brand-badge">IG</span>
+        <div>
+          <h1>InvoiceGuard Agentic Desk</h1>
+          <p class="subtitle">B2B Accounts Payable &amp; 3-Way PO Match Workbench</p>
+        </div>
+      </div>
+      <div class="version-pill">
+        <span>Ledger v<strong id="ledger-version">1</strong></span>
+        <span class="sep">|</span>
+        <span>Open Agentic Web MVP 0.3</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="kpi-grid" aria-label="Accounts payable summary">
+      <article class="kpi-card">
+        <span class="kpi-label">Pending Review</span>
+        <strong id="kpi-pending-count" class="kpi-value">0</strong>
+        <span id="kpi-pending-total" class="kpi-sub">$0.00 awaiting sign-off</span>
+      </article>
+      <article class="kpi-card kpi-alert">
+        <span class="kpi-label">Flagged Discrepancy</span>
+        <strong id="kpi-variance-total" class="kpi-value">$0.00</strong>
+        <span id="kpi-flagged-count" class="kpi-sub">0 invoices blocked</span>
+      </article>
+      <article class="kpi-card kpi-ok">
+        <span class="kpi-label">Approved for Payment</span>
+        <strong id="kpi-approved-total" class="kpi-value">$0.00</strong>
+        <span id="kpi-approved-count" class="kpi-sub">0 invoices cleared</span>
+      </article>
+      <article class="kpi-card kpi-warn">
+        <span class="kpi-label">Active Vendor Disputes</span>
+        <strong id="kpi-disputed-count" class="kpi-value">0</strong>
+        <span id="kpi-disputed-total" class="kpi-sub">$0.00 under recovery</span>
+      </article>
+    </section>
+
+    <section class="panel" aria-labelledby="filter-heading">
+      <h2 id="filter-heading">Audit Filter &amp; Working Notes</h2>
+      <form id="filter-form" class="filter-bar">
+        <label>
+          <span>Status Filter</span>
+          <select id="invoice-filter-status" name="status">
+            <option value="all">All Invoices</option>
+            <option value="pending_review">Pending Review</option>
+            <option value="discrepancy_flagged">Discrepancy Flagged</option>
+            <option value="approved_for_payment">Approved for Payment</option>
+            <option value="dispute_filed">Dispute Filed</option>
+          </select>
+        </label>
+        <label>
+          <span>Selected Invoice</span>
+          <select id="invoice-select-id" name="selectedInvoiceId">
+            <option value="INV-2026-401">INV-2026-401</option>
+            <option value="INV-2026-402">INV-2026-402</option>
+            <option value="INV-2026-403">INV-2026-403</option>
+            <option value="INV-2026-404">INV-2026-404</option>
+            <option value="INV-2026-405">INV-2026-405</option>
+          </select>
+        </label>
+        <label class="grow">
+          <span>Auditor Note</span>
+          <input id="invoice-memo" name="note" type="text" placeholder="Optional working note for selected invoice...">
+        </label>
+        <div class="filter-actions">
+          <button id="filter-apply-btn" type="submit" class="btn-primary">Apply Workspace State</button>
+          <button id="filter-reset-btn" type="button" class="btn-secondary">Show All</button>
+        </div>
+      </form>
+      <p id="action-feedback" class="feedback" role="status">Ready. Select an invoice or ask the assistant below to audit variances.</p>
+    </section>
+
+    <div class="workspace-grid">
+      <section class="panel" aria-labelledby="ledger-heading">
+        <div class="panel-head">
+          <h2 id="ledger-heading">3-Way Match Invoice Queue</h2>
+          <span id="visible-count-badge" class="badge">5 shown</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Invoice / PO</th>
+                <th>Vendor</th>
+                <th>PO / Receipt</th>
+                <th>Invoiced</th>
+                <th>Variance</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="invoice-table-body"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <aside class="panel inspector" aria-labelledby="inspector-heading">
+        <div class="panel-head">
+          <h2 id="inspector-heading">Selected Invoice Inspector</h2>
+          <span id="detail-status-badge" class="badge">pending_review</span>
+        </div>
+        <dl class="detail-grid">
+          <dt>Invoice ID</dt>
+          <dd id="detail-invoice-id">INV-2026-401</dd>
+          <dt>Vendor</dt>
+          <dd id="detail-vendor">Apex Cloud Compute</dd>
+          <dt>PO Reference</dt>
+          <dd id="detail-po-number">PO-9011</dd>
+          <dt>PO Authorized</dt>
+          <dd id="detail-po-amount">$4,200.00</dd>
+          <dt>Goods Receipt</dt>
+          <dd id="detail-receipt-amount">$4,200.00</dd>
+          <dt>Invoiced Total</dt>
+          <dd id="detail-invoiced-amount">$4,200.00</dd>
+          <dt>3-Way Variance</dt>
+          <dd id="detail-variance">$0.00</dd>
+          <dt>Audit Note</dt>
+          <dd id="detail-notes">GPU cluster reserved capacity — awaiting final AP sign-off.</dd>
+          <dt>Resolution Ref</dt>
+          <dd id="detail-resolution">—</dd>
+        </dl>
+
+        <div class="action-box">
+          <h3>Approve Clean Match Payment</h3>
+          <form id="approve-form">
+            <label>
+              <span>Invoice ID</span>
+              <input id="approve-invoice-id" name="invoiceId" type="text" value="INV-2026-401" required>
+            </label>
+            <label>
+              <span>Approver Sign-off Note</span>
+              <input id="approve-note" name="approverNote" type="text" placeholder="e.g. Confirmed 3-way match">
+            </label>
+            <button id="approve-btn" type="submit" class="btn-approve">Approve Invoice Payment</button>
+          </form>
+        </div>
+
+        <div class="action-box action-box-dispute">
+          <h3>File Formal Vendor Dispute</h3>
+          <form id="dispute-form">
+            <label>
+              <span>Invoice ID</span>
+              <input id="dispute-invoice-id" name="invoiceId" type="text" value="INV-2026-402" required>
+            </label>
+            <label>
+              <span>Dispute Reason</span>
+              <input id="dispute-reason" name="disputeReason" type="text" placeholder="e.g. Unapproved $640 fuel surcharge">
+            </label>
+            <button id="dispute-btn" type="submit" class="btn-dispute">File Vendor Dispute</button>
+          </form>
+        </div>
+      </aside>
+    </div>
+
+    <section class="panel" aria-labelledby="log-heading">
+      <div class="panel-head">
+        <h2 id="log-heading">Immutable Audit Activity Log</h2>
+        <span class="badge">Session Ledger</span>
+      </div>
+      <ul id="activity-log-list" class="log-list"></ul>
+    </section>
+
+    <section id="assistant" class="assistant" aria-labelledby="assistant-heading">
+      <h2 id="assistant-heading">Ask InvoiceGuard Agentic Desk</h2>
+      <p>Inspect 3-way PO match variances, filter invoices, draft audit memos, and prepare payment approvals or vendor dispute filings under human confirmation.</p>
+      <p class="assistant-note">Your messages and this page's data go to the LLM provider you choose in the settings below. You confirm anything that cannot be undone before it happens.</p>
+      <p id="assistant-status" role="status">Connecting the assistant… If this message stays, the assistant could not load. You can still use the page directly.</p>
+      <div id="agent-app">
+        <div data-ns-slot="header"></div>
+        <div class="assistant-panels">
+          <div data-ns-slot="chat"></div>
+          <div data-ns-slot="agents"></div>
+        </div>
+        <div data-ns-slot="settings"></div>
+      </div>
+    </section>
+  </main>
+</body>
+</html>
