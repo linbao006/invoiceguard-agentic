@@ -1,0 +1,84 @@
+{
+  "brand": "InvoiceGuard Agentic Desk Assistant",
+  "networks": [
+    {
+      "name": "invoiceguard_desk",
+      "front_man": "invoice_auditor",
+      "hocon": "./invoiceguard_desk.network.json",
+      "description": "Audit vendor invoices against purchase orders and goods receipts, calculate 3-way match variances, update workspace filters, and prepare payment approvals or vendor dispute filings under visitor confirmation.",
+      "tags": [
+        "agentified-website",
+        "b2b-finance",
+        "accounts-payable",
+        "three-way-match"
+      ],
+      "sample_queries": [
+        "Which vendor invoices have 3-way match discrepancies and why?",
+        "Show only discrepancy_flagged invoices in the queue and add an audit note on INV-2026-402.",
+        "Approve INV-2026-401 for payment release.",
+        "Can you wire an international refund or edit our ERP banking details?"
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": [],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "Local agents and page-local actions only."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "invoiceguard_desk",
+    "front_man": "invoice_auditor",
+    "available": false,
+    "reason": "This is a static bundle; a public MCP facade requires an application host."
+  },
+  "theme": {
+    "primary": "#1e3a8a"
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "invoiceguard_desk",
+        "front_man": "invoice_auditor",
+        "aliases": [
+          "invoiceguard_desk",
+          "invoice_auditor"
+        ],
+        "url": "invoiceguard_desk"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": [
+      "get_ledger_state",
+      "get_audit_policies",
+      "search_invoices",
+      "calculate_discrepancy",
+      "stage_audit_filter",
+      "approve_invoice_payment",
+      "file_vendor_dispute"
+    ]
+  }
+}
